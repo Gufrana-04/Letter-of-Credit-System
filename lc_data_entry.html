@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LC Data Entry</title>
+<link rel="stylesheet" href="static/css/material-symbols.css">
+<style>
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+	font-family: "Times New Roman", serif;
+}
+
+html, body {
+	height: 100%;
+}
+
+body {
+	background: #e6edf7;
+	color: #000000;
+	overflow: hidden;
+}
+
+.window {
+	height: 100vh;
+	display: flex;
+	flex-direction: column;
+	background: transparent;
+}
+
+.titlebar {
+	height: 34px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 14px;
+	background: linear-gradient(90deg, #0f172a 0%, #1e3a5f 60%, #1e3c72 100%);
+	border-bottom: 2px solid #6366f1;
+	box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+	font-size: 15px;
+	flex-shrink: 0;
+}
+
+.titlebar strong {
+	font-size: 15px;
+	font-weight: 600;
+	color: #e5e7eb;
+	font-family: 'Segoe UI', sans-serif;
+}
+
+.titlebar .title-meta {
+	font-size: 12px;
+	color: #e5e7eb;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.layout {
+	flex: 1;
+	display: flex;
+	min-height: 0;
+}
+
+.rail {
+	width: 110px;
+	background: #cfd7e6;
+	border-right: 1px solid #999;
+	display: flex;
+	flex-direction: column;
+	padding: 8px;
+	gap: 8px;
+	flex-shrink: 0;
+}
+
+.lp-calendar-wrapper {
+	padding: 5px 6px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	background: #cfd7e6;
+	border-bottom: 1px solid #999;
+}
+
+.month-box {
+	min-width: 62px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 2px 8px;
+	background: #f1f2f5;
+	border: 1px solid #2e2e2e;
+	border-radius: 6px;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.5px;
+	color: #1e2a3a;
+	user-select: none;
+}
+
+.lp-month-arrows {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+}
+
+.lp-arrow-btn {
+	background: #e0e6f0;
+	border: 1px solid #8899bb;
+	border-radius: 3px;
+	font-size: 9px;
+	line-height: 1;
+	padding: 1px 4px;
+	cursor: pointer;
+	color: #2e3a50;
+	transition: background 0.12s;
+	min-width: 18px;
+	max-width: 18px;
+	height: 13px;
+	padding-top: 0;
+	padding-bottom: 0;
+}
+
+.lp-arrow-btn:hover {
+	background: #c5d0e8;
+	border-color: #4a6090;
+}
+.rail{
+	align-items: center;
+}
+.rail-btn {
+	width: 53%;
+	height: 48px;
+	border: 0.5px solid #3d3838;
+	background: linear-gradient(180deg, #f8f8f8, #dadada);
+	padding: 8px;
+	cursor: pointer;
+	color: #2d3748;
+	box-shadow: none;
+	font-size: 12px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	border-radius: 4px;
+}
+
+.rail-btn:first-of-type {
+	border-top: 1px solid #929292;
+}
+
+.rail-btn:hover {
+	background: linear-gradient(180deg, #ffffff, #dfe6f1);
+}
+
+.rail-btn .material-symbols-outlined {
+	display: block;
+	font-size: 20px;
+	color: rgb(22, 22, 22);
+}
+
+.rail-label {
+	display: block;
+	margin-top: 2px;
+	font-size: 10px;
+	line-height: 1.1;
+	text-align: center;
+}
+
+.workspace {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	background: #efefef;
+}
+
+.tabs {
+	display: flex;
+	gap: 4px;
+	padding: 5px;
+	background: #b8c7e0;
+	border-bottom: 1px solid #999;
+}
+
+.tab {
+	padding: 6px 14px;
+	border: 1px solid #5f6570;
+	background: #e6edf7;
+	margin-right: 4px;
+	font-size: 13px;
+	cursor: pointer;
+	user-select: none;
+	color: #1f2937;
+	transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.tab:hover {
+	background: #f7fbff;
+	border-color: #1f2937;
+	color: #000;
+}
+
+.tab.active {
+	background: #ffffff;
+	border: 1px solid #000000;
+	color: #000000;
+	font-weight: bold;
+}
+
+.tab-content {
+	flex: 1;
+	min-height: 0;
+	display: none;
+	background: #efefef;
+	overflow: hidden;
+}
+
+.tab-content.active {
+	display: block;
+}
+
+.grid-shell {
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+}
+
+.toolbar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 10px;
+	background: #f3f6fc;
+	border-bottom: 1px solid #9aa8c7;
+	flex-wrap: wrap;
+}
+
+.toolbar label {
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.toolbar input,
+.toolbar select,
+.toolbar button {
+	height: 24px;
+	font-size: 12px;
+	border: 1px solid #7c8fb5;
+	background: #fff;
+}
+
+.toolbar input {
+	padding: 0 6px;
+}
+
+.toolbar button {
+	padding: 0 10px;
+	background: linear-gradient(180deg, #fafafa, #dadada);
+	cursor: pointer;
+	border: 1px solid #818181;
+}
+
+.grid-wrap {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	background: #ffffff;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 12px;
+}
+
+thead th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background: #c6d4f0;
+	border: 1px solid #999;
+	padding: 5px;
+	text-align: left;
+	white-space: nowrap;
+	color:black
+}
+
+tbody td {
+	border: 1px solid #ccc;
+	padding: 4px;
+	white-space: nowrap;
+	color:black
+}
+
+tbody tr:nth-child(odd) {
+	background-color: #ffffff;   /* white rows */
+}
+
+tbody tr:nth-child(even) {
+	background: #f5f9ff;
+}
+
+tbody tr.selected {
+	background: #ffe8a3 !important;
+}
+
+.form-shell {
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	background: #efefef;
+}
+
+.form-canvas {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	padding: 6px;
+}
+
+.header-form {
+	background: #f3f6fc;
+	border: 1px solid #9aa8c7;
+	padding: 10px;
+	box-shadow: inset 0 0 4px rgba(120, 140, 180, 0.15);
+}
+
+.section {
+	margin: 10px 0 6px;
+	padding: 4px 8px;
+	font-weight: bold;
+	background: #c6d4f0;
+	border: 1px solid #9aa8c7;
+	font-size: 13px;
+}
+
+.row {
+	display: grid;
+	grid-template-columns: 140px minmax(130px, 1fr) 140px minmax(130px, 1fr) 140px minmax(130px, 1fr);
+	gap: 6px 10px;
+	align-items: center;
+	margin-bottom: 6px;
+}
+
+.row.two {
+	grid-template-columns: 140px minmax(130px, 1fr) 140px minmax(130px, 1fr);
+}
+
+.row.full {
+	grid-template-columns: 140px minmax(180px, 1fr) 140px minmax(180px, 1fr);
+}
+
+.row.three {
+	grid-template-columns: 140px minmax(120px, 1fr) 140px minmax(120px, 1fr) 140px minmax(120px, 1fr);
+}
+
+.row.party-line {
+	grid-template-columns: 140px 96px minmax(220px, 360px) 120px 110px;
+}
+
+.row.site-line {
+	grid-template-columns: 140px 100px 120px 100px 95px 120px 130px 95px;
+}
+
+.row.bank-line {
+	grid-template-columns: 140px 96px minmax(220px, 360px);
+}
+
+.field-label {
+	text-align: right;
+	padding-right: 6px;
+	font-size: 12px;
+	white-space: nowrap;
+	font-weight: 500;
+	color: #000;
+}
+
+.field,
+.header-form input,
+.header-form select,
+.header-form textarea {
+	height: 22px;
+	padding: 2px 4px;
+	font-size: 12px;
+	border: 1px solid #7c8fb5;
+	background: #ffffff;
+	width: 160px;
+	max-width: 100%;
+	justify-self: start;
+}
+
+.header-form input[type="number"],
+.header-form input[type="date"] {
+	width: 135px;
+}
+
+.field-code {
+	width: 96px !important;
+}
+
+.field-wide {
+	width: 100% !important;
+	min-width: 250px;
+}
+
+#party_name,
+#bank_name {
+	width: 320px !important;
+	min-width: 220px;
+	max-width: 360px;
+}
+
+.split-field {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+}
+
+.split-field .field-code {
+	flex: 0 0 96px;
+}
+
+.split-field .field-wide {
+	flex: 1;
+	min-width: 220px;
+}
+
+.col-span-3 {
+	grid-column: span 3;
+}
+
+.header-form input[readonly],
+.header-form select[disabled],
+.readonly {
+	background: #e6ebf5 !important;
+	color: #374151;
+}
+
+.select-wrap {
+	position: relative;
+	justify-self: start;
+}
+
+.select-wrap::after {
+	content: "▾";
+	position: absolute;
+	right: 6px;
+	top: 50%;
+	transform: translateY(-50%);
+	font-size: 12px;
+	pointer-events: none;
+	color: #34495e;
+}
+
+.select-wrap select {
+	appearance: none;
+	padding-right: 20px;
+	width: 100%;
+}
+
+.select-wrap.narrow {
+	width: 110px;
+}
+
+.select-wrap.small {
+	width: 100px;
+}
+
+.calc-row {
+	display: grid;
+	grid-template-columns: 140px minmax(120px, 1fr) 140px minmax(120px, 1fr) 140px minmax(120px, 1fr) 140px minmax(120px, 1fr);
+	gap: 6px 10px;
+	align-items: center;
+	margin-bottom: 6px;
+}
+
+.bottom-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 8px 0 0;
+}
+
+.bottom-actions button {
+	padding: 6px 14px;
+	border: 1px solid #818181;
+	background: linear-gradient(180deg, #fafafa, #dadada);
+	cursor: pointer;
+	font-size: 12px;
+	color: #1f2937;
+}
+
+.hint {
+	font-size: 11px;
+	color: #5c6777;
+	margin-left: 4px;
+}
+
+.upload-status-banner {
+	display: none;
+	margin: 8px 10px 0;
+	padding: 9px 12px;
+	border-radius: 7px;
+	font-size: 12px;
+	font-weight: 700;
+	border: 1px solid #9fb0d3;
+	background: #e9effb;
+	color: #1f2a44;
+}
+
+.upload-status-banner.show {
+	display: block;
+}
+
+.upload-status-banner.update {
+	background: #dcfce7;
+	border-color: #86efac;
+	color: #166534;
+}
+
+.upload-status-banner.new {
+	background: #fff4e5;
+	border-color: #f4bf7a;
+	color: #8a4b04;
+}
+
+@media (max-width: 1200px) {
+	.row,
+	.calc-row {
+		grid-template-columns: 140px 1fr 140px 1fr;
+	}
+	.row.three,
+	.row.two,
+	.row.full {
+		grid-template-columns: 140px 1fr 140px 1fr;
+	}
+	.row.party-line,
+	.row.site-line,
+	.row.bank-line {
+		grid-template-columns: 140px 1fr 140px 1fr;
+	}
+}
+
+@media (max-width: 800px) {
+	.layout {
+		flex-direction: column;
+	}
+	.rail {
+		width: 100%;
+		flex-direction: row;
+		flex-wrap: wrap;
+		justify-content: flex-start;
+		padding: 0;
+	}
+	.lp-calendar-wrapper {
+		width: 100%;
+	}
+	.rail-btn {
+		width: 72px;
+	}
+	.row,
+	.row.two,
+	.row.full,
+	.row.three,
+	.row.party-line,
+	.row.site-line,
+	.row.bank-line,
+	.calc-row {
+		grid-template-columns: 1fr;
+	}
+	.col-span-3 {
+		grid-column: auto;
+	}
+	.header-form input,
+	.header-form select,
+	.header-form textarea,
+	.field-code,
+	.field-wide {
+		width: 100% !important;
+		min-width: 0;
+	}
+	#party_name,
+	#bank_name {
+		width: 100% !important;
+		min-width: 0;
+	}
+	.split-field {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.field-label {
+		text-align: left;
+		padding-right: 0;
+		margin-top: 4px;
+	}
+}
+</style>
+</head>
+<body>
+<div class="window">
+	<div class="titlebar">
+		<strong>Letter Of Credit (LC System)</strong>
+		<div class="title-meta">S0101 - GIMATEX INDUSTRIES PVT. LTD., HGT - [LC Data Entry]</div>
+	</div>
+
+	<div class="layout">
+		<aside class="rail">
+			<div class="lp-calendar-wrapper">
+				<span id="monthYearDisplay" class="month-box">APR-26</span>
+				<div class="lp-month-arrows">
+					<button class="lp-arrow-btn" onclick="changeMonth(1)" title="Next Month">▲</button>
+					<button class="lp-arrow-btn" onclick="changeMonth(-1)" title="Prev Month">▼</button>
+				</div>
+			</div>
+			<button class="rail-btn" onclick="refreshGrid()"><span class="material-symbols-outlined">refresh</span><span class="rail-label">Refresh</span></button>
+			<button class="rail-btn" onclick="viewSelected()"><span class="material-symbols-outlined">visibility</span><span class="rail-label">View</span></button>
+			<button class="rail-btn" onclick="addRecord()"><span class="material-symbols-outlined">add_circle</span><span class="rail-label">Add</span></button>
+			<button class="rail-btn" onclick="editRecord()"><span class="material-symbols-outlined">edit</span><span class="rail-label">Edit</span></button>
+			<button class="rail-btn" onclick="dropRecord()"><span class="material-symbols-outlined">delete</span><span class="rail-label">Drop</span></button>
+			<button class="rail-btn" onclick="saveRecord()"><span class="material-symbols-outlined">save</span><span class="rail-label">Save</span></button>
+			<button class="rail-btn" onclick="abortRecord()"><span class="material-symbols-outlined">cancel</span><span class="rail-label">Abort</span></button>
+		</aside>
+
+		<main class="workspace">
+			<div class="tabs">
+				<div class="tab active" data-tab="browse" onclick="showTab('browse')">Browse View</div>
+				<div class="tab" data-tab="form" onclick="showTab('form')">Data Entry</div>
+			</div>
+			<div id="uploadStatusBanner" class="upload-status-banner" role="status" aria-live="polite"></div>
+
+			<section id="browseTab" class="tab-content active">
+				<div class="grid-shell">
+					<div class="toolbar">
+						<label for="searchBox">Search:</label>
+						<input id="searchBox" type="text" placeholder="Voucher, LC No, Party, Bank..." oninput="filterGrid()" style="min-width: 230px;">
+						<label for="statusFilter">Status:</label>
+						<select id="statusFilter" onchange="filterGrid()">
+							<option value="">All</option>
+							<option value="OPEN">OPEN</option>
+							<option value="CLOSED">CLOSED</option>
+						</select>
+						<button onclick="addRecord()">Add New</button>
+					</div>
+					<div class="grid-wrap">
+						<table id="lcGrid">
+							<thead>
+								<tr>
+									<th>Voucher Id</th>
+									<th>Voucher Date</th>
+									<th>LC Number</th>
+									<th>Party Code</th>
+									<th>Party Name</th>
+									<th>LC Status</th>
+									<th>LC Amount</th>
+									<th>Opening Date</th>
+									<th>LC Expiry Date</th>
+								</tr>
+							</thead>
+							<tbody></tbody>
+						</table>
+					</div>
+				</div>
+			</section>
+
+			<section id="formTab" class="tab-content">
+				<div class="form-shell">
+					<div class="form-canvas">
+						<form class="header-form" onsubmit="return false;">
+							<div class="section">Voucher / LC Header</div>
+							<div class="row">
+								<div class="field-label">Voucher Id</div><input id="voucher_id" type="text" value="">
+								<div class="field-label">Voucher Date</div><input id="voucher_date" type="date" value="">
+								<div class="field-label">LC Number</div><input id="lc_number" type="text" value="">
+							</div>
+
+							<div class="row party-line">
+								<div class="field-label">Party Code</div>
+								<select id="party_code" class="field-code"></select>
+								<input id="party_name" class="field-wide" type="text" value="" readonly>
+								<div class="field-label">LC Status</div>
+								<div class="select-wrap narrow"><select id="lc_status"><option>OPEN</option><option selected>CLOSED</option><option>CANCELLED</option></select></div>
+							</div>
+
+							<div class="row site-line">
+								<div class="field-label">Site Code</div>
+								<div class="select-wrap small"><select id="site_code"></select></div>
+								<div class="field-label">Site Code For</div>
+								<div class="select-wrap small"><select id="site_code_for"></select></div>
+								<div class="field-label">Tran Type</div>
+								<div class="select-wrap"><select id="tran_type"><option>IMPORT</option><option selected>EXPORT</option><option>DOMESTIC</option></select></div>
+								<div class="field-label">Purchase Order</div><input id="purchase_order" class="field-code" type="text" value="">
+							</div>
+
+							<div class="row bank-line">
+								<div class="field-label">Bank Code</div>
+								<select id="bank_code" class="field-code"></select>
+								<input id="bank_name" class="field-wide" type="text" value="" readonly>
+							</div>
+
+							<div class="section">Amount and Currency</div>
+							<div class="calc-row">
+								<div class="field-label">LC Amount</div><input id="lc_amount" type="number" value="" oninput="updateCalculations()">
+								<div class="field-label">Tolerance %</div><input id="tolerance_pct" type="number" step="0.01" value="" oninput="updateCalculations()">
+								<div class="field-label">Tolerance Value</div><input id="tolerance_value" type="text" readonly class="readonly">
+								<div class="field-label">Curr Mar</div><input id="curr_mar" type="text" value="">
+								<div class="field-label">Total LC Value</div><input id="total_lc_value" type="text" readonly class="readonly">
+								<div class="field-label">Exch Rate Mar</div><input id="exch_rate_mar" type="number" step="0.0001" value="" oninput="updateCalculations()">
+								<div class="field-label">Net LC Value (INR)</div><input id="net_lc_value" type="text" readonly class="readonly">
+							</div>
+
+							<div class="section">Opening and Shipment</div>
+							<div class="row">
+								<div class="field-label">LC Opening Date</div><input id="opening_date" type="date" value="">
+								<div class="field-label">LC Opening Charges</div><input id="opening_charges" type="number" value="" oninput="updateCalculations()">
+								<div class="field-label">LC Opening Comm</div><input id="opening_comm" type="number" value="" oninput="updateCalculations()">
+								<div class="field-label">Opening Percentage</div><input id="opening_pct" type="text" readonly class="readonly">
+								<div class="field-label">LC Shipment Date</div><input id="shipment_date" type="date" value="">
+								<div class="field-label">No of Days</div><input id="no_of_days" type="number" value="" oninput="updateCalculations()">
+							</div>
+
+							<div class="row full">
+								<div class="field-label">LC Expiry Date</div><input id="expiry_date" type="date" value="">
+								<div class="field-label">IncoTerm</div><input id="incoterm" type="text" value="">
+								<div class="field-label">Drafts At</div><input id="drafts_at" class="field-wide" type="text" value="">
+								<div class="field-label">Remarks</div><input id="remarks" class="field-wide" type="text" value="">
+								<div class="field-label">Bill Exch Ref</div><input id="bill_exch_ref" class="field-wide" type="text" value="">
+							</div>
+
+							<div class="section">Acceptance and Charges</div>
+							<div class="row three">
+								<div class="field-label">LC Acceptance Amt</div><input id="acceptance_amt" type="number" value="" oninput="updateCalculations()">
+								<div class="field-label">LC Acceptance Date</div><input id="acceptance_date" type="date" value="">
+								<div class="field-label">Due Date of LC Acceptance Amt</div><input id="acceptance_due_date" type="date" value="">
+							</div>
+
+							<div class="row three">
+								<div class="field-label">Payment Date to Party</div><input id="payment_date" type="date" value="">
+								<div class="field-label">LC Advising Doc Handling Chgs</div><input id="advising_chgs" type="number" value="" oninput="updateCalculations()">
+							</div>
+
+							<div class="row three">
+								<div class="field-label">Interest Charged</div><input id="interest_charged" type="number" value="" oninput="updateCalculations()">
+								<div class="field-label">Interest Refunded</div><input id="interest_refunded" type="number" value="" oninput="updateCalculations()">
+								<div class="field-label">LC Discounting Interest</div><input id="disc_interest" type="number" value="" oninput="updateCalculations()">
+							</div>
+
+							<div class="row three">
+								<div class="field-label">LC Discounting Commission</div><input id="disc_commission" type="number" value="" oninput="updateCalculations()">
+								<div class="field-label">Amendment Chgs</div><input id="amendment_chgs" type="number" value="" oninput="updateCalculations()">
+							</div>
+
+							<div class="row three">
+								<div class="field-label">Bank Retire &amp; Comm Chgs</div><input id="bank_retire_comm" type="number" value="" oninput="updateCalculations()">
+								<div class="field-label">LC Retirement Chgs</div><input id="retirement_chgs" type="number" value="" oninput="updateCalculations()">
+								<div class="field-label">SBLC Chgs</div><input id="sblc_chgs" type="number" value="" oninput="updateCalculations()">
+							</div>
+
+							<div class="row three">
+								<div class="field-label">SBLC Retirement Chgs</div><input id="sblc_retire_chgs" type="number" value="" oninput="updateCalculations()">
+								<div class="field-label">Margin Amt</div><input id="margin_amt" type="number" value="" oninput="updateCalculations()">
+								<div class="field-label"></div><div></div>
+							</div>
+
+							<div class="row three">
+								<div class="field-label">Total No.Of Days</div><input id="total_days" type="text" readonly class="readonly">
+								<div class="field-label">Total Charges</div><input id="total_charges" type="text" readonly class="readonly">
+								<div class="field-label">% Of Charges</div><input id="pct_charges" type="text" readonly class="readonly">
+							
+							</div>
+						</form>
+					</div>
+				</div>
+			</section>
+		</main>
+	</div>
+</div>
+
+<script>
+let currentTab = 'browse';
+let selectedRow = null;
+let selectedTranId = '';
+let mode = 'view';
+let currentNavYear = 2026;
+let currentNavMonth = 3;
+const MONTH_NAMES = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+
+async function apiFetch(url, options) {
+	let response;
+	try {
+		response = await fetch(url, {
+			credentials: 'include',
+			...(options || {})
+		});
+	} catch (networkErr) {
+		throw new Error('Network error: ' + networkErr.message);
+	}
+
+	// Flask returns a 302 redirect to /login when the session expires.
+	// fetch() follows it automatically, so response.redirected is true
+	// and the body is the HTML login page — not JSON.
+	// Explicit 401 is returned only by API routes that already check the session.
+	if (response.status === 401 || response.redirected) {
+		window.top.location.href = '/login';
+		throw new Error('Session expired. Please log in again.');
+	}
+
+	const text = await response.text();
+	let data;
+	try {
+		data = JSON.parse(text);
+	} catch (_) {
+		// Server returned non-JSON (e.g. an HTML error page on 500 / 404).
+		console.error('[apiFetch] Non-JSON response for', url,
+			'status', response.status,
+			'body preview:', text.slice(0, 300));
+		throw new Error(
+			response.status === 404
+				? `API endpoint not found: ${url}`
+				: `Server error (HTTP ${response.status}). Check server logs.`
+		);
+	}
+
+	if (!response.ok) {
+		throw new Error(data.error || data.message || `Request failed (HTTP ${response.status})`);
+	}
+	return data;
+}
+
+function formatDateForGrid(value) {
+	const iso = toISODateInput(value);
+	if (!iso) {
+		return String(value || '');
+	}
+	const [year, month, day] = iso.split('-');
+	return `${day}/${month}/${year.slice(-2)}`;
+}
+
+function renderGrid(records) {
+	const tbody = document.querySelector('#lcGrid tbody');
+	tbody.innerHTML = '';
+	records.forEach(rec => {
+		const tr = document.createElement('tr');
+		tr.dataset.tranId = rec.tran_id || '';
+		// Grid columns: Voucher Id | Voucher Date | LC Number | Party Code | Party Name | LC Status | LC Amount | Opening Date | Expiry Date
+		// lc_amount shown as accept_ref (col 8 → accept_ref per VB6 mapping)
+		// lc_amt in DB = LC_ACCEPTANCE_AMT (col 25), accept_ref = LC_AMT (col 8)
+		const voucherDate  = formatDateForGrid(rec.tran_date);
+		const openingDate  = formatDateForGrid(rec.open_date);
+		const expiryDate   = formatDateForGrid(rec.due_date);
+		const lcStatus     = rec.lc_status_display || (rec.lc_status === 'A' ? 'OPEN' : rec.lc_status === 'C' ? 'CLOSED' : rec.lc_status || '');
+		const lcAmount     = Number(rec.accept_ref || 0).toLocaleString();
+		tr.innerHTML = `<td>${rec.tran_id || ''}</td><td>${voucherDate}</td><td>${rec.lc_ref_no || ''}</td><td>${rec.supp_code || ''}</td><td>${rec.supp_name || ''}</td><td>${lcStatus}</td><td>${lcAmount}</td><td>${openingDate}</td><td>${expiryDate}</td>`;
+		tr.onclick = () => selectRow(tr);
+		tbody.appendChild(tr);
+	});
+	selectedRow = null;
+	selectedTranId = '';
+	syncKnownLcNumbers();
+}
+
+async function loadGrid() {
+	const search = document.getElementById('searchBox').value.trim();
+	const statusRaw = document.getElementById('statusFilter').value.trim().toUpperCase();
+	const status = statusRaw === 'CLOSED' ? 'C' : statusRaw === 'OPEN' ? 'A' : '';
+	const params = new URLSearchParams();
+	if (search) params.set('search', search);
+	if (status) params.set('status', status);
+	const query = params.toString() ? `?${params.toString()}` : '';
+	const records = await apiFetch('/api/lc' + query, { method: 'GET' });
+	renderGrid(Array.isArray(records) ? records : []);
+}
+
+function renderMonthDisplay() {
+	const month = MONTH_NAMES[currentNavMonth];
+	document.getElementById('monthYearDisplay').textContent = `${month}-${String(currentNavYear).slice(-2)}`;
+}
+
+function changeMonth(delta) {
+	currentNavMonth += delta;
+	if (currentNavMonth > 11) {
+		currentNavMonth = 0;
+		currentNavYear++;
+	}
+	if (currentNavMonth < 0) {
+		currentNavMonth = 11;
+		currentNavYear--;
+	}
+	renderMonthDisplay();
+}
+
+function showTab(tab) {
+	currentTab = tab;
+	document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+	document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+	document.getElementById(tab + 'Tab').classList.add('active');
+	if (tab === 'form') {
+		setEditable(mode !== 'view');
+	}
+}
+
+function setEditable(editable) {
+	document.querySelectorAll('.header-form input, .header-form select, .header-form textarea').forEach(el => {
+		if (el.id === 'voucher_id') {
+			el.readOnly = true;
+			return;
+		}
+		// lc_number is user-entered on ADD, but locked after saving
+		if (el.id === 'lc_number') {
+			el.readOnly = (mode !== 'add');
+			return;
+		}
+
+		if (el.id === 'party_name' || el.id === 'bank_name') {
+			el.readOnly = true;
+			return;
+		}
+
+		if (el.tagName === 'SELECT') {
+			el.disabled = !editable;
+			return;
+		}
+
+		el.readOnly = !editable;
+	});
+}
+
+function clearForm() {
+	const form = document.querySelector('.header-form');
+	form.reset();
+	document.getElementById('voucher_id').value = 'NEW';
+	document.getElementById('lc_number').value = '';
+	document.getElementById('party_name').value = '';
+	document.getElementById('bank_name').value = '';
+	document.getElementById('lc_status').value = 'OPEN';
+	updateCalculations();
+}
+
+async function addRecord() {
+	mode = 'add';
+	clearForm();
+	showTab('form');
+	setEditable(true);
+	// Load party codes on first ADD — fetches DB once, then instant from cache
+	loadPartyCodes().catch(e => console.warn('Party codes:', e.message));
+
+	// Show a pending indicator while backend assigns the Voucher ID
+	const voucherField = document.getElementById('voucher_id');
+	voucherField.value = 'Fetching...';
+
+	try {
+		// Always use the session site code as the authoritative source.
+		// clearForm() calls form.reset() which may clear the select, so we
+		// re-fetch the session to get the correct site code reliably.
+		let siteCode = '';
+		try {
+			const sess = await apiFetch('/api/session', { method: 'GET' });
+			siteCode = (sess && sess.site_code) ? sess.site_code.trim() : '';
+		} catch (_) { /* ignore — fall back to whatever is in the select */ }
+
+		// If session gave us a site code, also update both dropdowns so they
+		// match (form.reset() may have wiped them back to option[0]).
+		if (siteCode) {
+			['site_code', 'site_code_for'].forEach(id => {
+				const sel = document.getElementById(id);
+				if (sel) sel.value = siteCode;
+			});
+		} else {
+			// Fallback: read whatever is currently selected in the dropdown
+			siteCode = document.getElementById('site_code').value;
+		}
+
+		const next = await apiFetch('/api/lc/new_tran_id?site_code=' + encodeURIComponent(siteCode), { method: 'GET' });
+		if (next.tran_id) {
+			voucherField.value = next.tran_id;
+		} else {
+			voucherField.value = '';
+			showUploadStatus('Warning: Backend did not return a Voucher ID.', 'new');
+		}
+	} catch (error) {
+		voucherField.value = '';
+		showUploadStatus('Could not fetch Voucher ID: ' + error.message, 'new');
+	}
+}
+
+function editRecord() {
+	if (!selectedTranId) {
+		alert('Select a record first.');
+		return;
+	}
+	mode = 'edit';
+	showTab('form');
+	setEditable(true);
+	// Ensure party code dropdown is populated (instant if already cached)
+	loadPartyCodes().catch(e => console.warn('Party codes:', e.message));
+}
+
+function viewSelected() {
+	if (!selectedTranId) {
+		alert('Select a record first.');
+		return;
+	}
+	mode = 'view';
+	showTab('form');
+	setEditable(false);
+}
+
+async function dropRecord() {
+	if (!selectedTranId) {
+		alert('Select a record first.');
+		return;
+	}
+	if (!confirm(`Delete record ${selectedTranId}?`)) {
+		return;
+	}
+	try {
+		await apiFetch('/api/lc/' + encodeURIComponent(selectedTranId), { method: 'DELETE' });
+		await loadGrid();
+		clearForm();
+		mode = 'view';
+		showTab('browse');
+	} catch (error) {
+		alert(error.message);
+	}
+}
+
+function abortRecord() {
+	mode = 'view';
+	showTab('browse');
+}
+
+async function saveRecord() {
+	const payload = {
+		voucher_date: document.getElementById('voucher_date').value,
+		lc_number: document.getElementById('lc_number').value,
+		party_code: document.getElementById('party_code').value,
+		lc_status: document.getElementById('lc_status').value,
+		site_code: document.getElementById('site_code').value,
+		site_code_for: document.getElementById('site_code_for').value,
+		tran_type: document.getElementById('tran_type').value,
+		purchase_order: document.getElementById('purchase_order').value,
+		bank_code: document.getElementById('bank_code').value,
+		lc_amount: toNumber(document.getElementById('lc_amount').value),
+		tolerance_pct: toNumber(document.getElementById('tolerance_pct').value),
+		curr_mar: document.getElementById('curr_mar').value,
+		exch_rate_mar: toNumber(document.getElementById('exch_rate_mar').value),
+		opening_date: document.getElementById('opening_date').value,
+		opening_charges: toNumber(document.getElementById('opening_charges').value),
+		opening_comm: toNumber(document.getElementById('opening_comm').value),
+		shipment_date: document.getElementById('shipment_date').value,
+		no_of_days: toNumber(document.getElementById('no_of_days').value),
+		expiry_date: document.getElementById('expiry_date').value,
+		incoterm: document.getElementById('incoterm').value,
+		drafts_at: document.getElementById('drafts_at').value,
+		remarks: document.getElementById('remarks').value,
+		bill_exch_ref: document.getElementById('bill_exch_ref').value,
+		acceptance_amt: toNumber(document.getElementById('acceptance_amt').value),
+		acceptance_date: document.getElementById('acceptance_date').value,
+		acceptance_due_date: document.getElementById('acceptance_due_date').value,
+		payment_date: document.getElementById('payment_date').value,
+		advising_chgs: toNumber(document.getElementById('advising_chgs').value),
+		interest_charged: toNumber(document.getElementById('interest_charged').value),
+		interest_refunded: toNumber(document.getElementById('interest_refunded').value),
+		disc_interest: toNumber(document.getElementById('disc_interest').value),
+		disc_commission: toNumber(document.getElementById('disc_commission').value),
+		amendment_chgs: toNumber(document.getElementById('amendment_chgs').value),
+		bank_retire_comm: toNumber(document.getElementById('bank_retire_comm').value),
+		retirement_chgs: toNumber(document.getElementById('retirement_chgs').value),
+		sblc_chgs: toNumber(document.getElementById('sblc_chgs').value),
+		sblc_retire_chgs: toNumber(document.getElementById('sblc_retire_chgs').value),
+		margin_amt: toNumber(document.getElementById('margin_amt').value),
+		// cols 10,12,14,17 — calculated readonly fields, send stored values
+		tolerance_value:  toNumber(document.getElementById('tolerance_value').value),
+		total_lc_value:   toNumber(document.getElementById('total_lc_value').value),
+		net_lc_value:     toNumber(document.getElementById('net_lc_value').value),
+		opening_pct:      toNumber(document.getElementById('opening_pct').value),
+		// cols 43,44,45 — correct key names to match backend _body_to_params
+		total_no_days:    document.getElementById('total_days').value,
+		total_charges:    toNumber(document.getElementById('total_charges').value),
+		pct_of_charges:   document.getElementById('pct_charges').value
+	};
+
+	try {
+		if (mode === 'add') {
+			const created = await apiFetch('/api/lc', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload)
+			});
+			selectedTranId = created.tran_id || '';
+		} else if (mode === 'edit') {
+			await apiFetch('/api/lc/' + encodeURIComponent(document.getElementById('voucher_id').value), {
+				method: 'PUT',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload)
+			});
+		}
+		mode = 'view';
+		await loadGrid();
+		showTab('browse');
+	} catch (error) {
+		alert(error.message);
+	}
+}
+
+async function refreshGrid() {
+	document.getElementById('searchBox').value = '';
+	document.getElementById('statusFilter').value = '';
+	await loadGrid();
+	showTab('browse');
+}
+
+function selectRow(row) {
+	document.querySelectorAll('#lcGrid tbody tr').forEach(r => r.classList.remove('selected'));
+	row.classList.add('selected');
+	selectedRow = row;
+	selectedTranId = row.dataset.tranId || '';
+	fillFormFromRow(row);
+}
+
+async function fillFormFromRow(row) {
+	const tranId = row.dataset.tranId || '';
+	if (!tranId) {
+		return;
+	}
+	try {
+		const rec = await apiFetch('/api/lc/' + encodeURIComponent(tranId), { method: 'GET' });
+		// ── Header ──
+		setFieldValue('voucher_id',          rec.tran_id);
+		setFieldValue('voucher_date',         rec.tran_date,        'date');
+		setFieldValue('lc_number',            rec.lc_ref_no);
+		setFieldValue('party_code',           rec.supp_code);
+		// Always directly assign party_name — never use setFieldValue which skips '' and leaves stale name
+		document.getElementById('party_name').value = rec.supp_name || '';
+		setFieldValue('lc_status',            rec.lc_status_display || rec.lc_status);
+		setFieldValue('site_code',            rec.site_code);
+		setFieldValue('site_code_for',        rec.site_code__for);
+		setFieldValue('tran_type',            rec.tran_type_display || rec.tran_type);
+		setFieldValue('purchase_order',       rec.purc_order);
+		setFieldValue('bank_code',            rec.bank_code);
+		// Always directly assign bank_name — never use setFieldValue which skips '' and leaves stale name
+		document.getElementById('bank_name').value = rec.bank_name || '';
+		// ── Amount / Currency ──
+		// col 8  LC_AMT stored in accept_ref → lc_amount field
+		setFieldValue('lc_amount',            rec.accept_ref,       'number');
+		// col 9  TOLERANCE_% stored in exch_rate__int
+		setFieldValue('tolerance_pct',        rec.exch_rate__int,   'number');
+		// col 10 TOLERANCE_VALUE stored in margin_amt (DB) → tolerance_value field
+		document.getElementById('tolerance_value').value = Number(rec.margin_amt || 0).toFixed(2);
+		// col 11 CURR_MAR → curr_code__mar
+		setFieldValue('curr_mar',             rec.curr_code__mar);
+		// col 12 TOTAL_LC_VALUE stored in margin_days → total_lc_value field
+		document.getElementById('total_lc_value').value = Number(rec.margin_days || 0).toFixed(2);
+		// col 13 EXCH_RATE_MAR → exch_rate__mar
+		setFieldValue('exch_rate_mar',        rec.exch_rate__mar,   'number');
+		// col 14 NET_LC_VALUE_IN_INR stored in margin_days__act → net_lc_value field
+		document.getElementById('net_lc_value').value = Number(rec.margin_days__act || 0).toFixed(2);
+		// ── Opening / Shipment ──
+		setFieldValue('opening_date',         rec.open_date,        'date');
+		// col 15 LC_OPENING_CHARGES → bank_charges
+		setFieldValue('opening_charges',      rec.bank_charges,     'number');
+		// col 16 LC_OPENING_COMM → int_perc_delay
+		setFieldValue('opening_comm',         rec.int_perc_delay,   'number');
+		// col 17 OPENING_PERCENTAGE stored in other_charges → opening_pct field
+		document.getElementById('opening_pct').value = Number(rec.other_charges || 0);
+		// col 18 LC_SHIPMENT_DT → eff_date
+		setFieldValue('shipment_date',        rec.eff_date,         'date');
+		setFieldValue('no_of_days',           rec.no_days,          'number');
+		// col 20 LC_EXPIRY_DT → due_date
+		setFieldValue('expiry_date',          rec.due_date,         'date');
+		// col 21 INCOTERM → credit_type
+		setFieldValue('incoterm',             rec.credit_type);
+		// col 22 DRAFTS_AT → acct_code__lc
+		setFieldValue('drafts_at',            rec.acct_code__lc);
+		setFieldValue('remarks',              rec.remarks);
+		setFieldValue('bill_exch_ref',        rec.bill_exch_ref);
+		// ── Acceptance ──
+		// col 25 LC_ACCEPTANCE_AMT → lc_amt
+		setFieldValue('acceptance_amt',       rec.lc_amt,           'number');
+		// col 26 LC_ACCEPTANCE_DATE → lc_date__ship
+		setFieldValue('acceptance_date',      rec.lc_date__ship,    'date');
+		// col 27 DUE_DATE_OF_LC_ACCEPT_AMT → expiry_date
+		setFieldValue('acceptance_due_date',  rec.expiry_date,      'date');
+		// col 28 PAYMENT_DATE_TO_PARTY → pay_date
+		setFieldValue('payment_date',         rec.pay_date,         'date');
+		// ── Charges ──
+		// col 29 LC_ADVISING_DOC_HANDL_CHARGES → int_perc
+		setFieldValue('advising_chgs',        rec.int_perc,         'number');
+		// col 30 INTEREST_CHARGED → int_amt
+		setFieldValue('interest_charged',     rec.int_amt,          'number');
+		// col 31 INTEREST_REFUNDED → tax_amt
+		setFieldValue('interest_refunded',    rec.tax_amt,          'number');
+		// col 32 LC_DISCOUNTING_INTEREST → tran_id__vch (text col, but holds numeric value)
+		setFieldValue('disc_interest',        rec.tran_id__vch);
+		// col 33 LC_DISCOUNTING_COMM → diff_amt__exch
+		setFieldValue('disc_commission',      rec.diff_amt__exch,   'number');
+		setFieldValue('amendment_chgs',       rec.amend_chgs,       'number');
+		// col 35 BANK_RETIRE_COMM_CHARGES → cont_ind_no (text col, but holds numeric value)
+		setFieldValue('bank_retire_comm',     rec.cont_ind_no);
+		// col 36 LC_RETIREMENT_CHGS → service_chgs
+		setFieldValue('retirement_chgs',      rec.service_chgs,     'number');
+		// col 37 SBLC_CHARGES → bank_charges__pay
+		setFieldValue('sblc_chgs',            rec.bank_charges__pay,'number');
+		// col 38 SBLC_RETIREMENT_CHGS → exch_rate__bc
+		setFieldValue('sblc_retire_chgs',     rec.exch_rate__bc,    'number');
+		// col 40 MARGIN_AMOUNT → int_amt_delay
+		setFieldValue('margin_amt',           rec.int_amt_delay,    'number');
+		// ── Calc fields (read-only totals from DB) ──
+		// col 43 TOTAL_NO_DAYS → acct_code__ap
+		document.getElementById('total_days').value = rec.acct_code__ap || '';
+		// col 44 TOTAL_CHARGES → pay_amt
+		document.getElementById('total_charges').value = Number(rec.pay_amt || 0).toFixed(2);
+		// col 45 PERC_OF_CHGS → amd_no__last
+		document.getElementById('pct_charges').value = rec.amd_no__last || '';
+		// do NOT call updateCalculations() here — it would overwrite the DB values above
+		mode = 'view';
+	} catch (error) {
+		alert(error.message);
+	}
+}
+
+function normalizeCode(value) {
+	return String(value || '').trim().toUpperCase();
+}
+
+function showUploadStatus(message, type) {
+	const banner = document.getElementById('uploadStatusBanner');
+	banner.textContent = message;
+	banner.className = 'upload-status-banner show ' + (type || '');
+}
+
+function toISODateInput(value) {
+	if (value === null || value === undefined) {
+		return '';
+	}
+	if (typeof value === 'number' && Number.isFinite(value) && value > 20000) {
+		const excelEpoch = new Date(Date.UTC(1899, 11, 30));
+		const date = new Date(excelEpoch.getTime() + value * 86400000);
+		return date.toISOString().slice(0, 10);
+	}
+	const str = String(value).trim();
+	if (!str) {
+		return '';
+	}
+	if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+		return str;
+	}
+	const mon = str.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})$/);
+	if (mon) {
+		const monthMap = { JAN:'01', FEB:'02', MAR:'03', APR:'04', MAY:'05', JUN:'06', JUL:'07', AUG:'08', SEP:'09', OCT:'10', NOV:'11', DEC:'12' };
+		const day = mon[1].padStart(2, '0');
+		const month = monthMap[mon[2].toUpperCase()] || '01';
+		let year = mon[3];
+		if (year.length === 2) {
+			year = '20' + year;
+		}
+		return `${year}-${month}-${day}`;
+	}
+	const slash = str.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})$/);
+	if (slash) {
+		const day = slash[1].padStart(2, '0');
+		const month = slash[2].padStart(2, '0');
+		let year = slash[3];
+		if (year.length === 2) {
+			year = '20' + year;
+		}
+		return `${year}-${month}-${day}`;
+	}
+	const parsed = new Date(str);
+	if (!Number.isNaN(parsed.getTime())) {
+		return parsed.toISOString().slice(0, 10);
+	}
+	return '';
+}
+
+function setFieldValue(id, value, type) {
+	const el = document.getElementById(id);
+	if (!el) {
+		return;
+	}
+	if (value === null || value === undefined || value === '') {
+		return;
+	}
+	if (type === 'date') {
+		const iso = toISODateInput(value);
+		if (iso) {
+			el.value = iso;
+		}
+		return;
+	}
+	if (type === 'number') {
+		const num = toNumber(value);
+		if (Number.isFinite(num)) {
+			el.value = num;
+		}
+		return;
+	}
+	if (el.tagName === 'SELECT') {
+		const normalized = String(value).trim().toUpperCase();
+		const options = Array.from(el.options);
+		const match = options.find(option => option.value.toUpperCase() === normalized || option.text.toUpperCase() === normalized);
+		if (match) {
+			el.value = match.value;
+		}
+		return;
+	}
+	el.value = String(value).trim();
+}
+
+function findGridRowByLcNumber(lcNumber) {
+	const normalized = normalizeCode(lcNumber);
+	if (!normalized) {
+		return null;
+	}
+	const rows = document.querySelectorAll('#lcGrid tbody tr');
+	for (const row of rows) {
+		const rowLc = normalizeCode(row.cells[2]?.textContent || '');
+		if (rowLc === normalized) {
+			return row;
+		}
+	}
+	return null;
+}
+
+function syncKnownLcNumbers() {
+	// No-op: LC numbers are now fetched live from the database via loadGrid().
+	// This function is kept so existing callers don't break.
+}
+
+async function applyUploadedPayload(payload) {
+	if (!payload || !payload.lc_number) {
+		return;
+	}
+
+	const matchingRow = findGridRowByLcNumber(payload.lc_number);
+	if (matchingRow) {
+		selectRow(matchingRow);
+		mode = 'edit';
+		showTab('form');
+		setEditable(true);
+		showUploadStatus(`Excel upload loaded. LC Number ${payload.lc_number} exists, opened in Edit mode.`, 'update');
+	} else {
+		mode = 'add';
+		clearForm();
+		showTab('form');
+		setEditable(true);
+		showUploadStatus(`Excel upload loaded. LC Number ${payload.lc_number} is new, opened in Add mode.`, 'new');
+	}
+
+	setFieldValue('voucher_id', payload.voucher_id);
+	setFieldValue('voucher_date', payload.voucher_date, 'date');
+	setFieldValue('lc_number', payload.lc_number);
+	setFieldValue('party_code', payload.party_code);
+	// Always directly assign — setFieldValue skips '' which would leave stale name
+	document.getElementById('party_name').value = payload.party_name || '';
+	setFieldValue('lc_status', payload.lc_status);
+	setFieldValue('site_code', payload.site_code);
+	setFieldValue('site_code_for', payload.site_code_for);
+	setFieldValue('tran_type', payload.tran_type);
+	setFieldValue('purchase_order', payload.purchase_order);
+	setFieldValue('bank_code', payload.bank_code);
+	// Always directly assign — setFieldValue skips '' which would leave stale name
+	document.getElementById('bank_name').value = payload.bank_name || '';
+	setFieldValue('lc_amount', payload.lc_amount, 'number');
+	setFieldValue('tolerance_pct', payload.tolerance_pct, 'number');
+	// col 10 TOLERANCE_VALUE
+	if (payload.tolerance_value !== undefined && payload.tolerance_value !== '') {
+		document.getElementById('tolerance_value').value = Number(payload.tolerance_value || 0).toFixed(2);
+	}
+	setFieldValue('curr_mar', payload.curr_mar);
+	// col 12 TOTAL_LC_VALUE
+	if (payload.total_lc_value !== undefined && payload.total_lc_value !== '') {
+		document.getElementById('total_lc_value').value = Number(payload.total_lc_value || 0).toFixed(2);
+	}
+	setFieldValue('exch_rate_mar', payload.exch_rate_mar, 'number');
+	// col 14 NET_LC_VALUE_IN_INR
+	if (payload.net_lc_value !== undefined && payload.net_lc_value !== '') {
+		document.getElementById('net_lc_value').value = Number(payload.net_lc_value || 0).toFixed(2);
+	}
+	setFieldValue('opening_date', payload.opening_date, 'date');
+	setFieldValue('opening_charges', payload.opening_charges, 'number');
+	setFieldValue('opening_comm', payload.opening_comm, 'number');
+	// col 17 OPENING_PERCENTAGE
+	if (payload.opening_pct !== undefined && payload.opening_pct !== '') {
+		document.getElementById('opening_pct').value = Number(payload.opening_pct || 0);
+	}
+	setFieldValue('shipment_date', payload.shipment_date, 'date');
+	setFieldValue('no_of_days', payload.no_of_days, 'number');
+	setFieldValue('expiry_date', payload.expiry_date, 'date');
+	setFieldValue('incoterm', payload.incoterm);
+	setFieldValue('drafts_at', payload.drafts_at);
+	setFieldValue('remarks', payload.remarks);
+	setFieldValue('bill_exch_ref', payload.bill_exch_ref);
+	setFieldValue('acceptance_amt', payload.acceptance_amt, 'number');
+	setFieldValue('acceptance_date', payload.acceptance_date, 'date');
+	setFieldValue('acceptance_due_date', payload.acceptance_due_date, 'date');
+	setFieldValue('payment_date', payload.payment_date, 'date');
+	setFieldValue('advising_chgs', payload.advising_chgs, 'number');
+	setFieldValue('interest_charged', payload.interest_charged, 'number');
+	setFieldValue('interest_refunded', payload.interest_refunded, 'number');
+	setFieldValue('disc_interest', payload.disc_interest, 'number');
+	setFieldValue('disc_commission', payload.disc_commission, 'number');
+	setFieldValue('amendment_chgs', payload.amendment_chgs, 'number');
+	setFieldValue('bank_retire_comm', payload.bank_retire_comm, 'number');
+	setFieldValue('retirement_chgs', payload.retirement_chgs, 'number');
+	setFieldValue('sblc_chgs', payload.sblc_chgs, 'number');
+	setFieldValue('sblc_retire_chgs', payload.sblc_retire_chgs, 'number');
+	setFieldValue('margin_amt', payload.margin_amt, 'number');
+	// col 43 TOTAL_NO_DAYS
+	if (payload.total_no_days !== undefined && payload.total_no_days !== '') {
+		document.getElementById('total_days').value = payload.total_no_days;
+	}
+	// col 44 TOTAL_CHARGES
+	if (payload.total_charges !== undefined && payload.total_charges !== '') {
+		document.getElementById('total_charges').value = Number(payload.total_charges || 0).toFixed(2);
+	}
+	// col 45 PERC_OF_CHGS
+	if (payload.pct_of_charges !== undefined && payload.pct_of_charges !== '') {
+		document.getElementById('pct_charges').value = payload.pct_of_charges;
+	}
+
+	// Resolve party name and bank name from cache (instant — no API call needed).
+	const partyCode = normalizeCode(document.getElementById('party_code').value);
+	document.getElementById('party_name').value = fetchPartyNameByCode(partyCode);
+
+	const bankCode = normalizeCode(document.getElementById('bank_code').value);
+	document.getElementById('bank_name').value = fetchBankNameByCode(bankCode);
+
+	// Only trigger recalculation if we're in add/edit mode
+	if (mode !== 'view') {
+		updateCalculations();
+	}
+}
+
+async function consumeUploadPayload() {
+	// The handoff from excel_lc_upload comes via URL query parameters.
+	// ?new_tran_id=GHLCXA0001  — highlight the exact row by TRAN_ID
+	// ?new_lc=20091LCDA250002  — highlight by LC_REF_NO as fallback
+	// No sessionStorage / localStorage involved — those are NOT shared between
+	// iframe documents even on the same origin when the iframe src changes.
+	const params    = new URLSearchParams(window.location.search);
+	const newTranId = params.get('new_tran_id');
+	const newLc     = params.get('new_lc');
+
+	if (!newTranId && !newLc) return;
+
+	// Grid already loaded by initializePage before we're called.
+	// Try to find and select the row.
+	const rows = document.querySelectorAll('#lcGrid tbody tr');
+
+	let found = null;
+	for (const row of rows) {
+		if (newTranId) {
+			const rowTranId = String(row.dataset.tranId || '').trim().toUpperCase();
+			if (rowTranId === newTranId.trim().toUpperCase()) { found = row; break; }
+		}
+		if (newLc) {
+			const rowLc = String(row.cells[2]?.textContent || '').trim().toUpperCase();
+			if (rowLc === newLc.trim().toUpperCase()) { found = row; break; }
+		}
+	}
+
+	if (found) {
+		selectRow(found);
+		mode = 'view';
+		showTab('form');
+		// Scroll the row into view in the grid
+		found.scrollIntoView({ block: 'nearest' });
+		showUploadStatus(
+			`Excel upload complete. Record ${newTranId || newLc} loaded from database.`,
+			'update'
+		);
+	} else {
+		// Row wasn't in the grid — DB may have used a different LC_REF_NO.
+		showUploadStatus(
+			`Excel upload complete. New record processed — locate it in the grid above.`,
+			'new'
+		);
+	}
+}
+
+function lookupNameFromGrid(code, codeIndex, nameIndex) {
+	if (!code) {
+		return '';
+	}
+	const rows = document.querySelectorAll('#lcGrid tbody tr');
+	for (const row of rows) {
+		const rowCode = normalizeCode(row.cells[codeIndex]?.textContent);
+		if (rowCode === code) {
+			return String(row.cells[nameIndex]?.textContent || '').trim();
+		}
+	}
+	return '';
+}
+
+// ── In-memory caches populated once at startup ──────────────────────────────
+// Keyed by normalised code (trimmed, uppercase) → name string.
+// All name lookups read from these maps — zero extra API calls after load.
+const _supplierCache = new Map();   // supp_code → supp_name
+const _bankCache     = new Map();   // bank_code  → bank_name
+let _supplierCacheLoaded = false;   // true after first fetch — avoids repeat DB calls
+
+function fetchPartyNameByCode(code) {
+	if (!code) return '';
+	return _supplierCache.get(normalizeCode(code)) || '';
+}
+
+function fetchBankNameByCode(code) {
+	if (!code) return '';
+	return _bankCache.get(normalizeCode(code)) || '';
+}
+
+function handlePartyCodeChange() {
+	const code = normalizeCode(document.getElementById('party_code').value);
+	document.getElementById('party_name').value = fetchPartyNameByCode(code);
+}
+
+function handleBankCodeChange() {
+	const code = normalizeCode(document.getElementById('bank_code').value);
+	document.getElementById('bank_name').value = fetchBankNameByCode(code);
+}
+
+function filterGrid() {
+	loadGrid().catch(error => showUploadStatus(error.message, 'new'));
+}
+
+function toNumber(value) {
+	const cleaned = String(value || '').replace(/,/g, '');
+	const num = parseFloat(cleaned);
+	return Number.isFinite(num) ? num : 0;
+}
+
+function toISODate(value) {
+	const parts = String(value || '').split('/');
+	if (parts.length === 3) {
+		return `20${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+	}
+	return '';
+}
+
+function fmtMoney(value) {
+	return (Number(value) || 0).toFixed(2);
+}
+
+function fmtPct(value) {
+	return (Number(value) || 0).toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+}
+
+function updateCalculations() {
+	// Only auto-calculate when user is actively adding or editing.
+	// In view mode the calc fields are loaded directly from DB — do not overwrite them.
+	if (mode === 'view') return;
+
+	const lcAmount = toNumber(document.getElementById('lc_amount').value);
+	const tolPct = toNumber(document.getElementById('tolerance_pct').value);
+	const exchangeRate = toNumber(document.getElementById('exch_rate_mar').value) || 1;
+	const openingCharges = toNumber(document.getElementById('opening_charges').value);
+	const openingComm = toNumber(document.getElementById('opening_comm').value);
+	const acceptanceAmt = toNumber(document.getElementById('acceptance_amt').value);
+	const advisingChgs = toNumber(document.getElementById('advising_chgs').value);
+	const interestCharged = toNumber(document.getElementById('interest_charged').value);
+	const interestRefunded = toNumber(document.getElementById('interest_refunded').value);
+	const discInterest = toNumber(document.getElementById('disc_interest').value);
+	const discCommission = toNumber(document.getElementById('disc_commission').value);
+	const amendmentChgs = toNumber(document.getElementById('amendment_chgs').value);
+	const bankRetire = toNumber(document.getElementById('bank_retire_comm').value);
+	const retirementChgs = toNumber(document.getElementById('retirement_chgs').value);
+	const sblcChgs = toNumber(document.getElementById('sblc_chgs').value);
+	const sblcRetireChgs = toNumber(document.getElementById('sblc_retire_chgs').value);
+	const marginAmt = toNumber(document.getElementById('margin_amt').value);
+
+	const toleranceValue = lcAmount * tolPct / 100;
+	const totalLcValue = lcAmount + toleranceValue;
+	const netLcValue = totalLcValue * exchangeRate;
+	const openingPct = lcAmount ? (openingCharges / lcAmount) * 100 : 0;
+	// NOTE: total_days (col 43 TOTAL_NO_DAYS) is a separate stored field — NOT derived from no_of_days.
+	// It is left untouched here; it must be entered by the user or loaded from DB.
+	const totalCharges = openingCharges + openingComm + advisingChgs + interestCharged - interestRefunded + discInterest + discCommission + amendmentChgs + bankRetire + retirementChgs + sblcChgs + sblcRetireChgs + marginAmt;
+	const pctCharges = lcAmount ? (totalCharges / lcAmount) * 100 : 0;
+
+	document.getElementById('tolerance_value').value = fmtMoney(toleranceValue);
+	document.getElementById('total_lc_value').value = fmtMoney(totalLcValue);
+	document.getElementById('net_lc_value').value = fmtMoney(netLcValue);
+	document.getElementById('opening_pct').value = fmtPct(openingPct);
+	document.getElementById('total_charges').value = fmtMoney(totalCharges);
+	document.getElementById('pct_charges').value = fmtPct(pctCharges);
+}
+
+document.querySelectorAll('.header-form input, .header-form select').forEach(el => {
+	el.addEventListener('input', updateCalculations);
+	el.addEventListener('change', updateCalculations);
+});
+
+document.getElementById('party_code').addEventListener('change', handlePartyCodeChange);
+document.getElementById('party_code').addEventListener('blur', handlePartyCodeChange);
+document.getElementById('bank_code').addEventListener('change', handleBankCodeChange);
+document.getElementById('bank_code').addEventListener('blur', handleBankCodeChange);
+
+async function loadSiteCodes() {
+	try {
+		const data = await apiFetch('/api/sitecodes', { method: 'GET' });
+		const codes = Array.isArray(data) ? data.map(d => d.site_code).filter(Boolean) : [];
+		['site_code', 'site_code_for'].forEach(id => {
+			const sel = document.getElementById(id);
+			sel.innerHTML = '';
+			codes.forEach(code => {
+				const opt = document.createElement('option');
+				opt.value = code;
+				opt.textContent = code;
+				sel.appendChild(opt);
+			});
+		});
+		// Default site_code and site_code_for to the logged-in user's session site
+		try {
+			const sess = await apiFetch('/api/session', { method: 'GET' });
+			const sessionSite = sess && sess.site_code ? sess.site_code.trim() : '';
+			if (sessionSite) {
+				['site_code', 'site_code_for'].forEach(id => {
+					const sel = document.getElementById(id);
+					if (sel) sel.value = sessionSite;
+				});
+			}
+		} catch (se) {
+			console.warn('Could not read session site code:', se.message);
+		}
+	} catch (e) {
+		// If API fails, leave selects empty — non-fatal
+		console.warn('Could not load site codes:', e.message);
+	}
+}
+
+async function loadPartyCodes() {
+	const sel = document.getElementById('party_code');
+	if (_supplierCacheLoaded) {
+		// Cache already filled — rebuild dropdown instantly from memory, no DB call
+		sel.innerHTML = '<option value="">-- Select --</option>';
+		for (const [code, name] of _supplierCache) {
+			const opt = document.createElement('option');
+			opt.value = code;
+			opt.textContent = code;
+			sel.appendChild(opt);
+		}
+		return;
+	}
+	try {
+		const data = await apiFetch('/api/suppliers', { method: 'GET' });
+		sel.innerHTML = '<option value="">-- Select --</option>';
+		(Array.isArray(data) ? data : []).forEach(item => {
+			const code = String(item.supp_code || '').trim().toUpperCase();
+			_supplierCache.set(code, item.supp_name || '');
+			const opt = document.createElement('option');
+			opt.value = code;
+			opt.textContent = code;
+			sel.appendChild(opt);
+		});
+		_supplierCacheLoaded = true;
+	} catch (e) {
+		console.warn('Could not load party codes:', e.message);
+	}
+}
+
+async function loadBankCodes() {
+	try {
+		const data = await apiFetch('/api/banks', { method: 'GET' });
+		const sel = document.getElementById('bank_code');
+		sel.innerHTML = '<option value="">-- Select --</option>';
+		(Array.isArray(data) ? data : []).forEach(item => {
+			const code = String(item.bank_code || '').trim().toUpperCase();
+			_bankCache.set(code, item.bank_name || '');
+			const opt = document.createElement('option');
+			opt.value = item.bank_code;
+			opt.textContent = item.bank_code;
+			sel.appendChild(opt);
+		});
+	} catch (e) {
+		console.warn('Could not load bank codes:', e.message);
+	}
+}
+
+async function initializePage() {
+	// Do NOT call updateCalculations() here — mode is 'view' at startup,
+	// so it would be a no-op anyway. Calc fields start blank until a record is loaded.
+	renderMonthDisplay();
+	// Load all reference dropdowns in parallel — faster than sequential awaits.
+	await Promise.all([loadSiteCodes(), loadBankCodes()]);
+	await loadGrid();
+	await consumeUploadPayload();
+}
+
+initializePage().catch(error => {
+	showUploadStatus(error.message, 'new');
+});
+</script>
+</body>
+</html>

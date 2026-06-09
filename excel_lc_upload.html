@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excel LC File Upload</title>
+<link rel="stylesheet" href="static/css/material-symbols.css">
+<style>
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+	font-family: "Times New Roman", serif;
+}
+
+html, body { height: 100%; }
+
+body {
+	background: linear-gradient(180deg, #dbe7f6 0%, #edf3fb 48%, #dce6f5 100%);
+	color: #111827;
+	overflow: auto;
+}
+
+.page {
+	min-height: 100vh;
+	display: grid;
+	place-items: center;
+	padding: 28px;
+}
+
+.upload-window {
+	width: min(1120px, 96vw);
+	background: #f3f6fc;
+	border: 1px solid #9aa8c7;
+	box-shadow: 0 20px 38px rgba(15, 23, 42, 0.18);
+	border-radius: 12px;
+	overflow: hidden;
+}
+
+.titlebar {
+	height: 38px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 0 14px;
+	background: linear-gradient(90deg, #0f172a 0%, #1e3a5f 60%, #1e3c72 100%);
+	border-bottom: 2px solid #6366f1;
+	color: #e5e7eb;
+	font-family: "Segoe UI", sans-serif;
+	font-weight: 600;
+	letter-spacing: 0.2px;
+}
+
+.titlebar .material-symbols-outlined { font-size: 19px; }
+
+.panel-body {
+	padding: 20px;
+	display: grid;
+	gap: 14px;
+}
+
+.section {
+	background: #c6d4f0;
+	border: 1px solid #9aa8c7;
+	font-size: 13px;
+	font-weight: 700;
+	padding: 7px 10px;
+	color: #1f2a44;
+}
+
+.upload-grid {
+	display: grid;
+	grid-template-columns: 180px minmax(300px, 1fr) 170px;
+	gap: 12px;
+	align-items: center;
+	background: #eef3fb;
+	border: 1px solid #b4c2de;
+	padding: 16px;
+	border-radius: 10px;
+}
+
+.field-label {
+	font-size: 12px;
+	font-weight: 700;
+	color: #17243d;
+	text-align: right;
+	padding-right: 6px;
+}
+
+.field-input {
+	height: 36px;
+	border: 1px solid #7c8fb5;
+	background: #ffffff;
+	padding: 0 10px;
+	font-size: 13px;
+	border-radius: 6px;
+}
+
+.field-input[readonly] {
+	background: #e6ebf5;
+	color: #374151;
+}
+
+.btn {
+	height: 36px;
+	border: 1px solid #818181;
+	background: linear-gradient(180deg, #fafafa, #dadada);
+	border-radius: 6px;
+	padding: 0 14px;
+	cursor: pointer;
+	font-size: 12px;
+	font-weight: 700;
+	color: #1f2937;
+}
+
+.btn:hover { background: linear-gradient(180deg, #ffffff, #e2e8f0); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn-primary {
+	background: linear-gradient(180deg, #2a5298, #1e3c72);
+	color: #fff;
+	border-color: #1e3c72;
+}
+
+.btn-primary:hover { background: linear-gradient(180deg, #3563b5, #2a5298); }
+
+.actions {
+	display: flex;
+	gap: 10px;
+	justify-content: flex-end;
+}
+
+.processing {
+	display: none;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	padding: 14px;
+	border: 1px solid #b8c7e0;
+	background: #ffffff;
+	border-radius: 10px;
+}
+
+.processing.active { display: flex; }
+
+.spinner {
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	border: 4px solid #cad5ea;
+	border-top-color: #1e3c72;
+	animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.status-text {
+	font-size: 13px;
+	color: #1e3a5f;
+	font-weight: 700;
+}
+
+.result-card {
+	display: none;
+	padding: 14px;
+	border-radius: 10px;
+	border: 1px solid #9fb0d3;
+	background: #ffffff;
+}
+
+.result-card.active { display: block; }
+
+.result-top {
+	display: flex;
+	justify-content: space-between;
+	gap: 10px;
+	align-items: center;
+	margin-bottom: 10px;
+}
+
+.result-title {
+	font-size: 14px;
+	font-weight: 700;
+	color: #0f172a;
+}
+
+.stats-row {
+	display: flex;
+	gap: 12px;
+	flex-wrap: wrap;
+	margin-bottom: 10px;
+}
+
+.stat-box {
+	flex: 1;
+	min-width: 130px;
+	border-radius: 8px;
+	padding: 10px 14px;
+	border: 1px solid #ccd6ea;
+	background: #f8fbff;
+	text-align: center;
+}
+
+.stat-box .stat-num {
+	font-size: 26px;
+	font-weight: 700;
+	color: #1e3c72;
+	line-height: 1;
+}
+
+.stat-box .stat-num.green { color: #166534; }
+.stat-box .stat-num.amber { color: #92400e; }
+.stat-box .stat-num.red   { color: #991b1b; }
+
+.stat-box .stat-label {
+	font-size: 11px;
+	color: #475569;
+	margin-top: 4px;
+	text-transform: uppercase;
+	letter-spacing: 0.4px;
+	font-family: "Segoe UI", sans-serif;
+}
+
+.error-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 12px;
+	margin-top: 10px;
+}
+
+.error-table th {
+	background: #fee2e2;
+	color: #991b1b;
+	padding: 5px 8px;
+	text-align: left;
+	border: 1px solid #fca5a5;
+}
+
+.error-table td {
+	padding: 4px 8px;
+	border: 1px solid #fecaca;
+	color: #7f1d1d;
+	word-break: break-word;
+}
+
+.error-table tr:nth-child(even) td { background: #fff5f5; }
+
+.alert {
+	display: none;
+	padding: 9px 12px;
+	border-radius: 7px;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.alert.show { display: block; }
+
+.alert.error {
+	background: #fee2e2;
+	color: #991b1b;
+	border: 1px solid #fca5a5;
+}
+
+.alert.success {
+	background: #dcfce7;
+	color: #166534;
+	border: 1px solid #86efac;
+}
+
+@media (max-width: 980px) {
+	.upload-grid { grid-template-columns: 1fr; }
+	.field-label  { text-align: left; padding-right: 0; }
+	.actions      { justify-content: stretch; flex-direction: column; }
+	.actions .btn { width: 100%; }
+}
+
+@media (max-width: 640px) {
+	.page       { padding: 10px; }
+	.panel-body { padding: 12px; }
+	.stats-row  { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+	<section class="upload-window" aria-label="Excel LC upload panel">
+		<div class="titlebar">
+			<span class="material-symbols-outlined">upload_file</span>
+			<span>Upload LC Data</span>
+		</div>
+
+		<div class="panel-body">
+			<div class="section">Excel LC File Upload</div>
+
+			<div class="upload-grid">
+				<!-- Row 1: File picker -->
+				<div class="field-label">Select Excel File</div>
+				<input id="excelInput" class="field-input" type="file" accept=".xlsx,.xls">
+				<button id="uploadBtn" class="btn btn-primary" type="button" disabled>Upload to DB</button>
+
+				<!-- Row 2: File path readback -->
+				<div class="field-label">File Path</div>
+				<input id="filePath" class="field-input" type="text" readonly placeholder="No file chosen">
+				<div></div>
+			</div>
+
+			<div id="alertBox" class="alert error"></div>
+
+			<div id="processing" class="processing" role="status" aria-live="polite">
+				<div class="spinner" aria-hidden="true"></div>
+				<div class="status-text" id="processingText">Uploading and processing LC records…</div>
+			</div>
+
+			<div id="resultCard" class="result-card" aria-live="polite">
+				<div class="result-top">
+					<div class="result-title">Upload Complete</div>
+				</div>
+
+				<div class="stats-row">
+					<div class="stat-box">
+						<div class="stat-num green" id="statUploaded">0</div>
+						<div class="stat-label">New Records Inserted</div>
+					</div>
+					<div class="stat-box">
+						<div class="stat-num amber" id="statUpdated">0</div>
+						<div class="stat-label">Existing Records Updated</div>
+					</div>
+					<div class="stat-box">
+						<div class="stat-num red" id="statErrors">0</div>
+						<div class="stat-label">Rows with Errors</div>
+					</div>
+				</div>
+
+				<div id="errorTableWrap" style="display:none;">
+					<table class="error-table">
+						<thead>
+							<tr><th>Row #</th><th>Error</th></tr>
+						</thead>
+						<tbody id="errorTableBody"></tbody>
+					</table>
+				</div>
+			</div>
+
+			<div class="actions">
+				<button id="resetBtn" class="btn" type="button">Reset</button>
+				<button id="uploadBtn2" class="btn btn-primary" type="button" disabled>Upload to DB</button>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ── Constants ─────────────────────────────────────────────────────────────────
+// Excel column index → payload field mapping (0-based, matching EXPECTED_HEADERS)
+// Col 0  = VOUCHER_DATE         → voucher_date
+// Col 1  = PARTY_CODE           → party_code
+// Col 2  = SITE_CODE            → site_code
+// Col 3  = SITE_CODE__FOR       → site_code_for
+// Col 4  = TRAN_TYPE            → tran_type
+// Col 5  = LC_NO                → lc_number
+// Col 6  = LC_OPENING_DATE      → opening_date
+// Col 7  = LC_AMT               → lc_amount
+// Col 8  = TOLERANCE_%          → tolerance_pct
+// Col 9  = TOLERANCE_VALUE      → (calc – skipped, recalculated in form)
+// Col 10 = CURR_MAR             → curr_mar
+// Col 11 = TOTAL_LC_VALUE       → (calc – skipped)
+// Col 12 = EXCH_RATE_MAR        → exch_rate_mar
+// Col 13 = NET_LC_VALUE_IN_INR  → (calc – skipped)
+// Col 14 = LC_OPENING_CHARGES   → opening_charges
+// Col 15 = LC_OPENING_COMM      → opening_comm
+// Col 16 = OPENING_PERCENTAGE   → (calc – skipped)
+// Col 17 = LC_SHIPMENT_DT       → shipment_date
+// Col 18 = NO_OF_DAYS           → no_of_days
+// Col 19 = LC_EXPIRY_DT         → expiry_date
+// Col 20 = INCOTERM             → incoterm
+// Col 21 = DRAFTS_AT            → drafts_at
+// Col 22 = REMARKS              → remarks
+// Col 23 = BILL_EXCH_REF        → bill_exch_ref
+// Col 24 = LC_ACCEPTANCE_AMT    → acceptance_amt
+// Col 25 = LC_ACCEPTANCE_DATE   → acceptance_date
+// Col 26 = DUE_DATE_OF_LC_ACCEPT_AMT → acceptance_due_date
+// Col 27 = PAYMENT_DATE_TO_PARTY     → payment_date
+// Col 28 = LC_ADVISING_DOC_HANDL_CHARGES → advising_chgs
+// Col 29 = INTEREST_CHARGED     → interest_charged
+// Col 30 = INTEREST_REFUNDED    → interest_refunded
+// Col 31 = LC_DISCOUNTING_INTEREST   → disc_interest
+// Col 32 = LC_DISCOUNTING_COMM  → disc_commission
+// Col 33 = AMEND_CHGS           → amendment_chgs
+// Col 34 = BANK_RETIRE_COMM_CHARGES  → bank_retire_comm
+// Col 35 = LC_RETIREMENT_CHGS   → retirement_chgs
+// Col 36 = SBLC_CHARGES         → sblc_chgs
+// Col 37 = SBLC_RETIREMENT_CHGS → sblc_retire_chgs
+// Col 38 = BANK_CODE            → bank_code
+// Col 39 = MARGIN_AMOUNT        → margin_amt
+// Col 40 = LC_STATUS            → lc_status
+// Col 41 = PURCHASE_ORDER       → purchase_order
+// Col 42 = TOTAL_NO_DAYS        → (calc – skipped)
+// Col 43 = TOTAL_CHARGES        → (calc – skipped)
+// Col 44 = PERC_OF_CHGS         → (calc – skipped)
+
+// ── Element refs ──────────────────────────────────────────────────────────────
+const excelInput     = document.getElementById('excelInput');
+const filePath       = document.getElementById('filePath');
+const uploadBtn      = document.getElementById('uploadBtn');
+const uploadBtn2     = document.getElementById('uploadBtn2');
+const resetBtn       = document.getElementById('resetBtn');
+const alertBox       = document.getElementById('alertBox');
+const processing     = document.getElementById('processing');
+const processingText = document.getElementById('processingText');
+const resultCard     = document.getElementById('resultCard');
+const statUploaded   = document.getElementById('statUploaded');
+const statUpdated    = document.getElementById('statUpdated');
+const statErrors     = document.getElementById('statErrors');
+const errorTableWrap = document.getElementById('errorTableWrap');
+const errorTableBody = document.getElementById('errorTableBody');
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function showAlert(msg, type) {
+	alertBox.textContent = msg;
+	alertBox.className   = 'alert show ' + (type || 'error');
+}
+
+function clearAlert() {
+	alertBox.textContent = '';
+	alertBox.className   = 'alert error';
+}
+
+function setBusy(busy) {
+	processing.classList.toggle('active', !!busy);
+	uploadBtn.disabled   = !!busy;
+	uploadBtn2.disabled  = !!busy;
+	excelInput.disabled  = !!busy;
+}
+
+function setUploadEnabled(enabled) {
+	uploadBtn.disabled   = !enabled;
+	uploadBtn2.disabled  = !enabled;
+}
+
+function escHtml(str) {
+	return String(str)
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;');
+}
+
+// ── Date helpers ──────────────────────────────────────────────────────────────
+// Convert Excel serial OR date-string → YYYY-MM-DD (HTML date input format)
+function excelDateToISO(val) {
+	if (val === null || val === undefined || val === '') return '';
+	// Excel serial number (number)
+	if (typeof val === 'number') {
+		// Excel epoch: Dec 30 1899
+		const ms  = (val - 25569) * 86400 * 1000;
+		const d   = new Date(ms);
+		if (isNaN(d)) return '';
+		const yy  = d.getUTCFullYear();
+		const mm  = String(d.getUTCMonth() + 1).padStart(2, '0');
+		const dd  = String(d.getUTCDate()).padStart(2, '0');
+		return `${yy}-${mm}-${dd}`;
+	}
+	const s = String(val).trim();
+	if (!s || s.toLowerCase() === 'nan') return '';
+	// Already ISO
+	if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+	// DD/MM/YY or DD/MM/YYYY
+	const slash = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);
+	if (slash) {
+		let [, d, m, y] = slash;
+		if (y.length === 2) y = '20' + y;
+		return `${y}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`;
+	}
+	// Try JS parse as fallback
+	const dt = new Date(s);
+	if (!isNaN(dt)) {
+		return dt.toISOString().slice(0, 10);
+	}
+	return '';
+}
+
+function toNum(val) {
+	if (val === null || val === undefined || val === '') return 0;
+	const n = parseFloat(String(val).replace(/,/g, ''));
+	return isFinite(n) ? n : 0;
+}
+
+function toStr(val) {
+	if (val === null || val === undefined) return '';
+	const s = String(val).trim();
+	return s.toLowerCase() === 'nan' ? '' : s;
+}
+
+// ── Map a single data row (array) → payload object ───────────────────────────
+function rowToPayload(cols) {
+	// Helper: get cell by 0-based index
+	const c = (i) => (cols.length > i ? cols[i] : '');
+
+	// Normalise LC_STATUS exactly as VB6:  ACTIVE→A,  CLOSE/CLOSED→C,  default A
+	// col 41 = LC_STATUS → 0-based index 40
+	let lcStatus = toStr(c(40)).toUpperCase();
+	if (lcStatus === 'ACTIVE')                           lcStatus = 'OPEN';
+	else if (lcStatus === 'CLOSE' || lcStatus === 'CLOSED') lcStatus = 'CLOSED';
+	else if (lcStatus === 'A')                           lcStatus = 'OPEN';
+	else if (lcStatus === 'C')                           lcStatus = 'CLOSED';
+	else                                                 lcStatus = 'OPEN';
+
+	// Normalise TRAN_TYPE exactly as VB6:  IMPORT→I,  DOMESTIC→D,  default IMPORT
+	// col 5 = TRAN_TYPE → 0-based index 4
+	let tranType = toStr(c(4)).toUpperCase();
+	if      (tranType === 'I' || tranType === 'IMPORT')    tranType = 'IMPORT';
+	else if (tranType === 'D' || tranType === 'DOMESTIC')  tranType = 'DOMESTIC';
+	else                                                   tranType = 'IMPORT';
+
+	return {
+		// col 1  (idx 0)  VOUCHER_DATE               → TRAN_DATE
+		voucher_date        : excelDateToISO(c(0)),
+		// col 2  (idx 1)  PARTY_CODE                 → SUPP_CODE
+		party_code          : toStr(c(1)).toUpperCase(),
+		// col 3  (idx 2)  SITE_CODE
+		site_code           : toStr(c(2)).toUpperCase(),
+		// col 4  (idx 3)  SITE_CODE__FOR
+		site_code_for       : toStr(c(3)).toUpperCase(),
+		// col 5  (idx 4)  TRAN_TYPE                  → IMPORT / DOMESTIC
+		tran_type           : tranType,
+		// col 6  (idx 5)  LC_NO                      → LC_REF_NO
+		lc_number           : toStr(c(5)),
+		// col 7  (idx 6)  LC_OPENING_DATE            → OPEN_DATE
+		opening_date        : excelDateToISO(c(6)),
+		// col 8  (idx 7)  LC_AMT                     → ACCEPT_REF  (VB6 stores LC amount here)
+		lc_amount           : toStr(c(7)),
+		// col 9  (idx 8)  TOLERANCE_%                → EXCH_RATE__INT
+		tolerance_pct       : toNum(c(8)),
+		// col 10 (idx 9)  TOLERANCE_VALUE            → calc only, not stored as margin_amt
+		// (tolerance_value is recalculated by the form, not sent to DB)
+		// col 11 (idx 10) CURR_MAR                   → CURR_CODE__MAR
+		curr_mar            : toStr(c(10)),
+		// col 12 (idx 11) TOTAL_LC_VALUE             → calc only (margin_days in DB but recalculated)
+		// col 13 (idx 12) EXCH_RATE_MAR              → EXCH_RATE__MAR
+		exch_rate_mar       : toNum(c(12)),
+		// col 14 (idx 13) NET_LC_VALUE_IN_INR        → calc only (margin_days__act in DB but recalculated)
+		// col 15 (idx 14) LC_OPENING_CHARGES         → BANK_CHARGES
+		opening_charges     : toNum(c(14)),
+		// col 16 (idx 15) LC_OPENING_COMM            → INT_PERC_DELAY
+		opening_comm        : toNum(c(15)),
+		// col 17 (idx 16) OPENING_PERCENTAGE         → calc only (other_charges in DB but recalculated)
+		// col 18 (idx 17) LC_SHIPMENT_DT             → EFF_DATE
+		shipment_date       : excelDateToISO(c(17)),
+		// col 19 (idx 18) NO_OF_DAYS                 → NO_DAYS
+		no_of_days          : toNum(c(18)),
+		// col 20 (idx 19) LC_EXPIRY_DT               → DUE_DATE
+		expiry_date         : excelDateToISO(c(19)),
+		// col 21 (idx 20) INCOTERM                   → CREDIT_TYPE
+		incoterm            : toStr(c(20)),
+		// col 22 (idx 21) DRAFTS_AT                  → ACCT_CODE__LC
+		drafts_at           : toStr(c(21)),
+		// col 23 (idx 22) REMARKS
+		remarks             : toStr(c(22)),
+		// col 24 (idx 23) BILL_EXCH_REF
+		bill_exch_ref       : toStr(c(23)),
+		// col 25 (idx 24) LC_ACCEPTANCE_AMT          → LC_AMT
+		acceptance_amt      : toNum(c(24)),
+		// col 26 (idx 25) LC_ACCEPTANCE_DATE         → LC_DATE__SHIP
+		acceptance_date     : excelDateToISO(c(25)),
+		// col 27 (idx 26) DUE_DATE_OF_LC_ACCEPT_AMT  → EXPIRY_DATE
+		acceptance_due_date : excelDateToISO(c(26)),
+		// col 28 (idx 27) PAYMENT_DATE_TO_PARTY      → PAY_DATE
+		payment_date        : excelDateToISO(c(27)),
+		// col 29 (idx 28) LC_ADVISING_DOC_HANDL_CHARGES → INT_PERC
+		advising_chgs       : toNum(c(28)),
+		// col 30 (idx 29) INTEREST_CHARGED           → INT_AMT
+		interest_charged    : toNum(c(29)),
+		// col 31 (idx 30) INTEREST_REFUNDED          → TAX_AMT
+		interest_refunded   : toNum(c(30)),
+		// col 32 (idx 31) LC_DISCOUNTING_INTEREST    → TRAN_ID__VCH (numeric value stored as text col)
+		disc_interest       : toNum(c(31)),
+		// col 33 (idx 32) LC_DISCOUNTING_COMM        → DIFF_AMT__EXCH
+		disc_commission     : toNum(c(32)),
+		// col 34 (idx 33) AMEND_CHGS                 → AMEND_CHGS
+		amendment_chgs      : toNum(c(33)),
+		// col 35 (idx 34) BANK_RETIRE_COMM_CHARGES   → CONT_IND_NO (numeric value stored as text col)
+		bank_retire_comm    : toNum(c(34)),
+		// col 36 (idx 35) LC_RETIREMENT_CHGS         → SERVICE_CHGS
+		retirement_chgs     : toNum(c(35)),
+		// col 37 (idx 36) SBLC_CHARGES               → BANK_CHARGES__PAY
+		sblc_chgs           : toNum(c(36)),
+		// col 38 (idx 37) SBLC_RETIREMENT_CHGS       → EXCH_RATE__BC
+		sblc_retire_chgs    : toNum(c(37)),
+		// col 39 (idx 38) BANK_CODE
+		bank_code           : toStr(c(38)).toUpperCase(),
+		// col 40 (idx 39) MARGIN_AMOUNT              → INT_AMT_DELAY  ← CORRECT column for margin_amt
+		margin_amt          : toNum(c(39)),
+		// col 41 (idx 40) LC_STATUS                  → OPEN / CLOSED
+		lc_status           : lcStatus,
+		// col 42 (idx 41) PURCHASE_ORDER             → PURC_ORDER
+		purchase_order      : toStr(c(41)),
+		// col 43 (idx 42) TOTAL_NO_DAYS              → ACCT_CODE__AP
+		total_days          : toStr(c(42)),
+		// col 44 (idx 43) TOTAL_CHARGES              → PAY_AMT
+		total_charges       : toStr(c(43)),
+		// col 45 (idx 44) PERC_OF_CHGS               → AMD_NO__LAST
+		pct_charges         : toStr(c(44)),
+	};
+}
+
+// ── File selection ────────────────────────────────────────────────────────────
+excelInput.addEventListener('change', function () {
+	const file = this.files && this.files[0];
+	if (!file) {
+		filePath.value = '';
+		setUploadEnabled(false);
+		return;
+	}
+	filePath.value = this.value || file.name;
+	clearAlert();
+	resultCard.classList.remove('active');
+
+	const lname = file.name.toLowerCase();
+	if (!lname.endsWith('.xls') && !lname.endsWith('.xlsx')) {
+		showAlert('Invalid file type. Please choose an .xls or .xlsx file.', 'error');
+		setUploadEnabled(false);
+		return;
+	}
+	setUploadEnabled(true);
+});
+
+// ── Main upload handler ───────────────────────────────────────────────────────
+async function doUpload() {
+	clearAlert();
+	resultCard.classList.remove('active');
+
+	const file = excelInput.files && excelInput.files[0];
+	if (!file) {
+		showAlert('Please select an Excel file (.xls or .xlsx) before uploading.', 'error');
+		return;
+	}
+	const lname = file.name.toLowerCase();
+	if (!lname.endsWith('.xls') && !lname.endsWith('.xlsx')) {
+		showAlert('Invalid file type. Please choose an .xls or .xlsx file.', 'error');
+		return;
+	}
+
+	setBusy(true);
+	processingText.textContent = 'Reading and parsing Excel file…';
+
+	try {
+		// ── Step 1: Parse Excel with SheetJS ─────────────────────────────────
+		const buffer = await file.arrayBuffer();
+		const wb     = XLSX.read(buffer, { type: 'array', cellDates: false });
+		const ws     = wb.Sheets[wb.SheetNames[0]];
+		const rows   = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+
+		if (!rows || rows.length < 2) {
+			showAlert('Excel file appears to be empty or has no data rows.', 'error');
+			setBusy(false);
+			return;
+		}
+
+		// ── Step 2: Validate header row ───────────────────────────────────────
+		const headerRow = rows[0].map(v => String(v || '').trim().toUpperCase());
+		const col1 = headerRow[0] || '';
+		const col2 = headerRow[1] || '';
+		if (col1 !== 'VOUCHER_DATE' || col2 !== 'PARTY_CODE') {
+			showAlert(
+				`Header validation failed. Expected col-1 = VOUCHER_DATE, col-2 = PARTY_CODE. ` +
+				`Got: "${col1}", "${col2}". Please check your Excel template.`,
+				'error'
+			);
+			setBusy(false);
+			return;
+		}
+
+		const dataRows = rows.slice(1).filter(r => r.some(v => v !== '' && v !== null && v !== undefined));
+		if (dataRows.length === 0) {
+			showAlert('No data rows found after the header row.', 'error');
+			setBusy(false);
+			return;
+		}
+
+		// ── Step 3: POST the raw file to Flask backend (inserts/updates DB) ──
+		processingText.textContent = 'Uploading to database…';
+
+		const formData = new FormData();
+		formData.append('file', file);
+
+		let serverResult = null;
+		try {
+			const resp = await fetch('/api/lc/upload_excel', {
+				method: 'POST',
+				credentials: 'include',
+				body: formData
+			});
+
+			// Session expired → Flask 302 redirect → resp.redirected === true
+			if (resp.status === 401 || resp.redirected) {
+				window.top.location.href = '/login';
+				return;
+			}
+
+			const text = await resp.text();
+			try {
+				serverResult = JSON.parse(text);
+			} catch (_) {
+				showAlert('Server returned an unexpected response. Check server logs.', 'error');
+				setBusy(false);
+				return;
+			}
+
+			if (!resp.ok || serverResult.error) {
+				showAlert('Upload failed: ' + (serverResult.error || 'Unknown server error'), 'error');
+				setBusy(false);
+				return;
+			}
+		} catch (netErr) {
+			showAlert('Network error while uploading: ' + netErr.message, 'error');
+			setBusy(false);
+			return;
+		}
+
+		// serverResult = { success, uploaded, updated, errors[], message }
+		const dbErrors   = serverResult.errors   || [];
+		const dbUploaded = serverResult.uploaded  || 0;
+		const dbUpdated  = serverResult.updated   || 0;
+
+		// ── Show summary card (mirrors VB6 MsgBox) ────────────────────────────
+		statUploaded.textContent = dbUploaded;
+		statUpdated.textContent  = dbUpdated;
+		statErrors.textContent   = dbErrors.length;
+
+		errorTableBody.innerHTML = '';
+		if (dbErrors.length > 0) {
+			dbErrors.forEach(function (e) {
+				const tr = document.createElement('tr');
+				tr.innerHTML =
+					'<td>' + (e.row || '?') + '</td>' +
+					'<td>' + escHtml(e.error || '') + '</td>';
+				errorTableBody.appendChild(tr);
+			});
+			errorTableWrap.style.display = 'block';
+		} else {
+			errorTableWrap.style.display = 'none';
+		}
+
+		resultCard.classList.add('active');
+		showAlert(
+			serverResult.message ||
+			(dbUploaded + ' LC record(s) uploaded!  ' + dbUpdated + ' LC record(s) updated!'),
+			'success'
+		);
+
+	} catch (err) {
+		showAlert('Failed to process file: ' + err.message, 'error');
+	} finally {
+		setBusy(false);
+	}
+}
+
+uploadBtn.addEventListener('click',  doUpload);
+uploadBtn2.addEventListener('click', doUpload);
+
+// ── Reset ─────────────────────────────────────────────────────────────────────
+resetBtn.addEventListener('click', function () {
+	excelInput.value             = '';
+	filePath.value               = '';
+	clearAlert();
+	resultCard.classList.remove('active');
+	errorTableBody.innerHTML     = '';
+	errorTableWrap.style.display = 'none';
+	setUploadEnabled(false);
+});
+</script>
+</body>
+</html>
